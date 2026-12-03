@@ -1,7 +1,9 @@
+import { Link, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
 import laravel from '../../images/laravel.svg';
 import sky from '../../images/sky.webp';
+import type { SharedProps } from '../types';
 
 interface Props {
     laravelVersion: string;
@@ -10,10 +12,29 @@ interface Props {
 const docs = 'https://laravel.com/rust/docs';
 
 export default function Welcome({ laravelVersion }: Props) {
+    const { auth, status } = usePage<SharedProps>().props;
+
     return (
         <>
             <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white text-[#706f6c]">
                 <Terrain />
+
+                <nav className="absolute top-6 right-6 z-10 flex items-center gap-3 text-sm">
+                    {auth.user ? (
+                        <NavLink href="/dashboard">Dashboard</NavLink>
+                    ) : (
+                        <>
+                            <NavLink href="/login">Log in</NavLink>
+                            <NavLink href="/register">Register</NavLink>
+                        </>
+                    )}
+                </nav>
+
+                {status && (
+                    <p className="absolute top-20 z-10 rounded-sm border border-[#19140035] bg-white px-4 py-2 text-sm text-[#1b1b18]">
+                        {status}
+                    </p>
+                )}
 
                 <footer className="absolute inset-x-0 bottom-6 flex items-center justify-center gap-4">
                     <img
@@ -32,6 +53,17 @@ export default function Welcome({ laravelVersion }: Props) {
                 </footer>
             </div>
         </>
+    );
+}
+
+function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
+    return (
+        <Link
+            href={href}
+            className="rounded-sm border border-[#19140035] bg-white/70 px-5 py-1.5 text-[#1b1b18] backdrop-blur hover:border-[#1915014a]"
+        >
+            {children}
+        </Link>
     );
 }
 

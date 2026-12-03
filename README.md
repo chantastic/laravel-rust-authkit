@@ -1,34 +1,45 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<img src="assets/icon.svg" width="64" height="64" alt="">
 
-## About Laravel
+# laravel-rust-authkit
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+[WorkOS AuthKit](https://authkit.com) in a [Laravel for Rust](https://laravel.com/rust) app (`laravel-rust` 0.1.5), built the day after launch.
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+AuthKit plugs into Laravel's social login as a custom `social::Driver`, so the framework handles OAuth state, PKCE, the session, and test fakes. It uses the same `.env` keys and routes as Laravel's PHP WorkOS starter kit.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Route | What it does |
+| --- | --- |
+| `GET /login` | Redirects to AuthKit (also where `Authenticate` sends guests) |
+| `GET /register` | Redirects to AuthKit's sign-up screen |
+| `GET /authenticate` | AuthKit callback: finds, links, or creates the user and logs them in |
+| `GET /dashboard` | Protected. `validate_workos_session` refreshes the AuthKit session or logs out |
+| `POST /logout` | Logs out locally, then ends the AuthKit session |
 
-## Learning Laravel
+## Setup
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+```sh
+npm install
+laravel key:generate   # creates .env from .env.example with a fresh APP_KEY
+# then fill in WORKOS_CLIENT_ID and WORKOS_API_KEY in .env
+laravel migrate
+laravel dev
+```
 
-## Code of Conduct
+No WorkOS account? `npx workos profile provision --json` creates an unclaimed environment and prints its API key and client ID.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+In the WorkOS dashboard (or `POST /user_management/redirect_uris` with your API key), set:
 
-## Security Vulnerabilities
+- Redirect URI: `http://localhost:8000/authenticate`
+- App homepage URL: `http://localhost:8000` (AuthKit sends users here after logout)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Where things are
 
-## License
+- `src/services/workos.rs`: the AuthKit driver, logout URL, and session token refresh
+- `src/config/social.rs`: maps `WORKOS_API_KEY` onto social login's client secret
+- `src/http/handlers/sessions.rs`: login, callback, logout
+- `src/http/middleware/workos_session.rs`: port of PHP's `ValidateSessionWithWorkOS`
+- `tests/authkit.rs`: feature tests using `social::fake()` and `client::fake()`
+- `notes/`: [friction log](notes/FRICTION_LOG.md), video notes, and recordings
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```sh
+cargo test
+```

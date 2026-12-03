@@ -1,0 +1,11 @@
+Method         URI                 Handler
+GET|HEAD       /                   welcome::show
+GET|HEAD       /login              sessions::create
+GET|HEAD       /register           registrations::create
+GET|HEAD       /authenticate       sessions::store
+GET|HEAD       /dashboard          dashboard::show
+POST           /logout             sessions::destroy
+GET|HEAD       /api/version        Closure
+POST           /broadcasting/auth  laravel::channels::Channels
+GET|POST|HEAD  /_workflow/resume   laravel::url::accept
+ANY            /{fallback}         Closure

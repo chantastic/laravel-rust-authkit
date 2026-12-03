@@ -1,0 +1,23 @@
+test services::workos::tests::it_leaves_unverified_emails_unverified ... ok
+test services::workos::tests::it_prefers_the_full_name_when_workos_has_one ... ok
+test services::workos::tests::it_maps_a_workos_user_onto_a_profile ... ok
+test services::workos::tests::it_reads_the_access_token_claims ... ok
+test services::workos::tests::it_builds_the_logout_url ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test the_api_reports_laravels_version ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test cancelling_at_authkit_returns_home ... ok
+test guests_are_sent_to_authkit_from_the_dashboard ... ok
+test live_authkit_sessions_reach_the_dashboard ... ok
+test expired_access_tokens_are_refreshed ... ok
+test sessions_without_authkit_tokens_are_logged_out ... ok
+test unverified_emails_cannot_take_over_existing_accounts ... ok
+test revoked_authkit_sessions_are_logged_out ... ok
+test people_sign_up_through_authkit ... ok
+test returning_users_are_found_by_their_workos_id ... ok
+test logging_out_also_ends_the_authkit_session ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test the_welcome_page_renders ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
