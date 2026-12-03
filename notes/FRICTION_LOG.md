@@ -9,7 +9,8 @@ Bottom line: **AuthKit and Laravel for Rust work together**. Everything below wa
 ### 1. Logout fails in a fresh unclaimed environment (`app-homepage-url-not-found`)
 
 - `GET /user_management/sessions/logout?session_id=…` → `302 {authkit_domain}/api/logout` → `307 https://error.workos.com/user_management/app-homepage-url-not-found`
-- Unclaimed environments have no app homepage URL. The only ways to set one require a dashboard login (see #2).
+- Unclaimed environments have no app homepage URL. ~~The only ways to set one require a dashboard login (see #2).~~
+- **Correction (2026-12-02):** the environment's API key *can* set it: `PUT /user_management/app_homepage_url {"url": "http://localhost:8000"}` returns `200`, and logout then lands on the app. `workos install` already calls this endpoint, but `profile provision` doesn't, and it isn't in `workos api ls`. Found during the [Laravel for Go run](https://github.com/chantastic/laravel-go-authkit/blob/main/notes/FRICTION_LOG.md), which has the details. The fix is `npx workos api /user_management/app_homepage_url -X PUT -d '{"url":"http://localhost:8000"}'`.
 - Adding `return_to=http://localhost:8000/` changes nothing: same redirect chain, same error. **`return_to` is silently ignored** (presumably because no logout redirect is allowlisted). There's no error or hint saying why.
 - The session *is* ended, so it's safe, but the user lands on an error page.
 - Repro: `notes/media/02-login-to-dashboard-then-logout-error.mp4`, `notes/media/03-full-flow-return-to-ignored.mp4`, `notes/media/logout-homepage-error.png`
@@ -24,7 +25,7 @@ Bottom line: **AuthKit and Laravel for Rust work together**. Everything below wa
   > "WORKOS_API_KEY is set, but this command uses your WorkOS dashboard session and does not accept API keys."
 - The same error JSON's `recovery.hints` says: *"Or set WORKOS_API_KEY before invoking the CLI."* That contradicts the message.
 - Workaround for redirect URIs: the public API works with the env's API key (`POST /user_management/redirect_uris {"uri": "…"}` → 201). The CLI could fall back to it.
-- There's no API workaround for the homepage URL or logout URIs, so #1 can't be fixed without claiming the environment.
+- ~~There's no API workaround for the homepage URL or logout URIs, so #1 can't be fixed without claiming the environment.~~ **Correction:** the homepage URL can be set with the API key (see #1). I still found no API-key endpoint for logout redirect URIs, so `return_to` stays ignored.
 
 ### 3. Typing an `@example.com` address in an unclaimed env lands on "Sign in to WorkOS"
 
